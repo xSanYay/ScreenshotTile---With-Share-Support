@@ -120,7 +120,7 @@ class PrefManager(private val context: Context) {
         }
 
     var useSystemDefaults: Boolean
-        get() = pref.getBoolean(context.getString(R.string.pref_key_use_system_defaults), true)
+        get() = pref.getBoolean(context.getString(R.string.pref_key_use_system_defaults), false)
         set(value) = pref.edit {
             putBoolean(
                 context.getString(R.string.pref_key_use_system_defaults),

@@ -967,6 +967,8 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     }
 
 
+    private val aresPreview = AresScreenshotPreview()
+
     /**
      * Simulate screenshot button (home+power) press
      * Return true on success
@@ -980,6 +982,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             return false
         }
+        aresPreview.dismiss()
         if (autoHideButton) {
             temporaryHideFloatingButton()
         }
@@ -1099,6 +1102,9 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         val postScreenshotActions = prefManager.postScreenshotActions
 
         val result = saveImageResult as? SaveImageResultSuccess?
+        if (result != null && !screenLocked && !isDeviceLocked(this)) {
+            aresPreview.show(getWinContext(), getWinManager(), result.bitmap)
+        }
         when {
             result == null -> {
                 AppFunctionResultStore.setLastFailed(FAILED_TO_CAST_SAVE_IMAGE_RESULT)
@@ -1232,6 +1238,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
                 }
 
                 Intent.ACTION_SCREEN_OFF -> {
+                    aresPreview.dismiss()
                     screenLocked = true
                     updateFloatingButton()
                 }
@@ -1292,6 +1299,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
 
 
     override fun onDestroy() {
+        aresPreview.dismiss()
         stopListeningForScreenLock()
         instance = null
         super.onDestroy()
